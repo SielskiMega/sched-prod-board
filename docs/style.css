@@ -18,3 +18,11 @@ footer { color: #777; font-size: 13px; }
 .acked-mark { color: #1a7f37; font-weight: 600; }
 .row.is-acked { background: #f0faf2; }
 [hidden] { display: none !important; }
+.confirm { position: fixed; left: 24px; bottom: 24px; width: 380px; max-width: calc(100vw - 48px); box-sizing: border-box; padding: 16px 18px; background: #fff; border: 2px solid #1d1d1f; border-radius: 10px; box-shadow: 0 8px 28px rgba(0,0,0,.28); z-index: 1000; }
+.confirm p { margin: 0 0 6px; }
+.confirm-title { font-size: 18px; }
+.confirm-id { font-family: ui-monospace, monospace; }
+.confirm-what { color: #555; }
+.confirm-buttons { display: flex; gap: 10px; margin-top: 12px; }
+.confirm-buttons button { font: inherit; padding: 8px 14px; border-radius: 6px; border: 1px solid #1d1d1f; cursor: pointer; background: #fff; }
+.confirm-yes { background: #1d1d1f !important; color: #fff; }

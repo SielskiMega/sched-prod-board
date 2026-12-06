@@ -14,7 +14,7 @@ what just broke and takes it.
 ## Requirements
 
 - **R1** New incidents appear live at the top of the list, newest first.
-- **R2** Each incident row has an **Ack** button. Ack sends the ack (`api.ack(id)`) and marks the row acked.
+- **R2** Each incident row has an **Ack** button. Ack asks to confirm first, and the confirm names the incident id. Confirming sends the ack (`api.ack(id)`) and marks the row acked; cancel (or Escape) sends nothing. New incidents still arrive live at the top while the confirm is open. *(Changed after product's answer to the ack race: INC-6367 meant, INC-6664 acked.)*
 - **R3** Show a loader until incidents load.
 - **R4** The board refreshes itself every 2 seconds while open.
 - **R5** Times show in the viewer's local time; day before month for EU locales (dd/mm).
@@ -31,6 +31,9 @@ what just broke and takes it.
 | `incident-row` | one incident row, with `data-id="<incident id>"` |
 | `ack` | the Ack button in a row |
 | `acked` | the acked mark in a row |
+| `confirm` | the confirm shown after Ack; its text names the incident id (`data-id` carries it too) |
+| `confirm-ack` | the button in the confirm that sends the ack |
+| `confirm-cancel` | the button in the confirm that cancels |
 | `build-sha` | the sha in the footer |
 
 ## Done

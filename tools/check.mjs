@@ -23,6 +23,12 @@ for (const [locale, tz] of [['de-DE', 'Europe/Berlin'], ['en-NZ', 'Pacific/Auckl
     console.log('sha footer==meta', sha === meta, sha);
     const id = await page.locator('[data-testid="incident-row"]').nth(1).getAttribute('data-id');
     await page.locator(`[data-id="${id}"] [data-testid="ack"]`).click();
+    const ct = await page.locator('[data-testid="confirm"]').textContent();
+    console.log('confirm names id', ct.includes(id), JSON.stringify(ct));
+    await page.locator('[data-testid="confirm-cancel"]').click();
+    console.log('cancel acked nothing', (await page.locator('[data-testid="acked"]').count()) === 0);
+    await page.locator(`[data-id="${id}"] [data-testid="ack"]`).click();
+    await page.locator('[data-testid="confirm-ack"]').click();
     await page.locator(`[data-id="${id}"] [data-testid="acked"]`).waitFor();
     await page.waitForTimeout(5000); // survives two+ refreshes
     console.log('acked', id, await page.locator(`[data-id="${id}"] [data-testid="acked"]`).count());

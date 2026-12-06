@@ -67,7 +67,7 @@ function updateRow(li, i) {
       btn = el('button', 'ack-btn', 'Ack');
       btn.type = 'button';
       btn.dataset.testid = 'ack';
-      btn.addEventListener('click', () => onAck(i.id));
+      btn.addEventListener('click', () => askConfirm(i.id));
       act.append(btn);
     }
     btn.disabled = pending.has(i.id);
@@ -102,7 +102,45 @@ function render(incidents) {
   empty.hidden = sorted.length !== 0;
 }
 
-// R2: Ack calls api.ack(id), then marks the row acked.
+// R2 (product's decision after the ack race): Ack asks to confirm, and the confirm names the incident id.
+// The id is taken when the button is clicked, so rows that shift afterwards cannot change what is confirmed.
+let dialog = null;
+function closeConfirm() {
+  dialog?.remove();
+  dialog = null;
+}
+function askConfirm(id) {
+  if (acked.has(id) || pending.has(id)) return;
+  closeConfirm();
+  const i = latest.find((x) => x.id === id);
+  dialog = el('div', 'confirm');
+  dialog.dataset.testid = 'confirm';
+  dialog.setAttribute('role', 'alertdialog');
+  dialog.setAttribute('aria-label', `Confirm ack of ${id}`);
+  dialog.dataset.id = id;
+  const title = el('p', 'confirm-title');
+  title.append('Ack ', el('strong', 'confirm-id', id), '?');
+  const what = el('p', 'confirm-what', i ? `${i.service} · ${i.region} · ${i.summary}` : '');
+  const yes = el('button', 'confirm-yes', `Ack ${id}`);
+  yes.type = 'button';
+  yes.dataset.testid = 'confirm-ack';
+  const no = el('button', 'confirm-no', 'Cancel');
+  no.type = 'button';
+  no.dataset.testid = 'confirm-cancel';
+  yes.addEventListener('click', () => {
+    closeConfirm();
+    onAck(id);
+  });
+  no.addEventListener('click', closeConfirm);
+  dialog.append(title, what, el('div', 'confirm-buttons'));
+  dialog.querySelector('.confirm-buttons').append(yes, no);
+  dialog.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') closeConfirm();
+  });
+  document.body.append(dialog);
+  no.focus(); // Enter on a stray keypress cancels; confirming takes a deliberate click
+}
+
 async function onAck(id) {
   if (pending.has(id) || acked.has(id)) return;
   pending.add(id);
